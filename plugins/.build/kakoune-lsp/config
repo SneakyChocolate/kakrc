@@ -1,0 +1,36 @@
+try %{ 
+
+    # # Initialize the LSP server
+    # eval %sh{kak-lsp --kakoune -s %val{session}}
+    # lsp-enable
+    
+    # # Helix-style "g" (goto) menu
+    # map global normal g d :lsp-definition<ret> -docstring "go to definition"
+    # map global normal g r :lsp-references<ret> -docstring "go to references"
+    # map global normal g y :lsp-type-definition<ret> -docstring "go to type-definition"
+    # map global normal g i :lsp-implementation<ret> -docstring "go to implementation"
+
+    # # Helix-style "space" (picker/code) menu
+    # map global normal <space>a :lsp-code-actions<ret> -docstring "code actions"
+    # map global normal <space>r :lsp-rename-prompt<ret> -docstring "rename"
+    # map global normal <space>s :lsp-symbols<ret> -docstring "document symbols"
+    # map global normal <space>S :lsp-object-symbols<ret> -docstring "workspace symbols"
+
+    # # Helix-style "K" for documentation
+    # map global normal K :lsp-hover<ret> -docstring "hover info"
+ } catch %{
+    echo -debug "Error while evaluating 'kakoune-lsp' configuration: %val{error}"
+
+    set-option -add current plug_conf_errors "Error while evaluating 'kakoune-lsp' configuration:"
+    set-option -add current plug_conf_errors %sh{ printf "\n    " }
+    set-option -add current plug_conf_errors %val{error}
+    set-option -add current plug_conf_errors %sh{ printf "\n\n" }
+
+    hook -once -group plug-conf-err global WinDisplay .* %{
+        info -style modal -title "plug.kak error" "%opt{plug_conf_errors}"
+        on-key %{
+            info -style modal
+            execute-keys -with-maps -with-hooks %val{key}
+        }
+    }
+}

@@ -1,0 +1,5 @@
+
+set -e
+
+    # This compiles the binary if you have cargo installed locally
+    cargo install --locked --force --path .
